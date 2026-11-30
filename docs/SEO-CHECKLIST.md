@@ -27,10 +27,12 @@ Tick each item when it is live on whattoeathuntsville.com. To use it in Notion: 
 - [x] Sitemap sent
 - [x] Request indexing for the homepage (URL inspection → paste the address → Request indexing)
 - [ ] Request indexing for whattoeathuntsville.com/what-to-eat-in-huntsville
+- [ ] Request indexing for the 3 new guides: /guides/brunch-breakfast-huntsville-madison, /guides/food-trucks-huntsville-madison, /guides/black-owned-restaurants-huntsville
 - [ ] In a week, check Pages → "Why pages aren't indexed"
 
 ## Links from other sites (you)
 
+- [ ] Send the link emails in docs/link-ask-emails.md (a few each day, never pay for a link)
 - [ ] whattoeathuntsville.com in your TikTok bio
 - [ ] whattoeathuntsville.com in your Instagram bio
 - [ ] Mention the website in video captions ("full list on our website")
@@ -42,3 +44,11 @@ Tick each item when it is live on whattoeathuntsville.com. To use it in Notion: 
 
 - [ ] Search "What to Eat Huntsville" (your name): expect to show up within 1 to 2 weeks
 - [ ] Search "what to eat in Huntsville": expect weeks to months, faster with more links from other sites
+
+## Google AdSense (rejected Nov 10, 2026 for "low value content")
+
+- [x] "Pick our next spot" page no longer prints the long list of names
+- [x] Public facts and menu prices added to 28 short pages
+- [ ] Add your own words to the 41 short pages (sheets/short-pages-to-fill.csv, or voice notes)
+- [ ] Tell Claude which of the 11 "may be closed" places are closed
+- [ ] Wait until the site has steady visitors, then tap Request review
