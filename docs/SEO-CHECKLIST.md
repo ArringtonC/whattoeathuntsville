@@ -49,6 +49,14 @@ Tick each item when it is live on whattoeathuntsville.com. To use it in Notion: 
 
 - [x] "Pick our next spot" page no longer prints the long list of names
 - [x] Public facts and menu prices added to 28 short pages
-- [ ] Add your own words to the 41 short pages (sheets/short-pages-to-fill.csv, or voice notes)
-- [ ] Tell Claude which of the 11 "may be closed" places are closed
-- [ ] Wait until the site has steady visitors, then tap Request review
+- [x] Tightened `noindex` so short restaurant stubs (<130 words), closed spots, utility pages, and 1–3 spot category pages stay out of `sitemap.xml` (trimmed from 131 → 78 high-value URLs)
+- [x] Gated `adsbygoogle.js` so it never loads on `404`, `noindex`, legal, or utility pages
+- [x] Added `/contact/` and `/terms/` pages and linked them in the footer
+- [x] Expanded all 9 existing guides into 700–1,600 word long-form guides (Quick Picks, FAQ, bylines)
+- [x] Added `/stories/` section with 6 original 900–1,350 word Huntsville food & neighborhood articles
+- [x] Added 200-word original local intros to all 14 city/cuisine pages with 4+ spots
+- [x] Auto-hid empty "Great only" filter and rating badge legend until ratings are filled in
+- [ ] Run `npm run deploy` to publish the upgraded site, then resubmit `sitemap.xml` in Google Search Console
+- [ ] Request indexing in Google Search Console for `/stories/` and the 6 new story URLs + upgraded guides
+- [ ] Optional: add your own words to remaining short stubs (`sheets/short-pages-to-fill.csv`) and set `Great`/`Good` labels in `sheets/restaurant-tags.xlsx`
+- [ ] Drive steady traffic from TikTok/Instagram for 2–3 weeks as Google re-crawls, then tap **Request review** in AdSense

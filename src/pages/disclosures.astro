@@ -6,7 +6,7 @@ const hosted = (await allRestaurants()).filter((r) => r.data.disclosure !== 'ind
 // Hosted partners that have no restaurant page on the site (yet).
 const noPage = ['Flourish Consulting', 'Nautical Bowls', 'Sashimi Asian Bistro'];
 ---
-<Base title="Disclosures" description="How we label paid, hosted, and sponsored content.">
+<Base title="Disclosures" description="How we label paid, hosted, and sponsored content." adsense={false}>
   <article class="narrow section prose">
     <h1 class="h1">Disclosures</h1>
     <p>We pay for our own meals unless a page says the visit was hosted.</p>

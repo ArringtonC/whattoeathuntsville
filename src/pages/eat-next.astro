@@ -11,7 +11,7 @@ const total = toTry.length;
 const cuisines = Object.entries(toTry.reduce<Record<string, number>>((m, r) => (r.cuisine && (m[r.cuisine] = (m[r.cuisine] ?? 0) + 1), m), {}))
   .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => c);
 ---
-<Base title="What Should We Eat Next?" description={`${total} Huntsville-area restaurants we haven't tried yet. Search, vote, or suggest a spot we're missing.`}>
+<Base title="What Should We Eat Next?" description={`${total} Huntsville-area restaurants we haven't tried yet. Search, vote, or suggest a spot we're missing.`} adsense={false}>
   <section class="narrow section">
     <p class="kicker">You pick</p>
     <h1 class="h1">What should we eat next?</h1>

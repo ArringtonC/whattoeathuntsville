@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import SignupBand from '../../components/SignupBand.astro';
+import { allStories } from '../../lib/data';
+import { fmtDate } from '../../lib/site';
+
+const stories = await allStories();
+---
+<Base title="Stories & Deep Dives" description="Long-form Huntsville and Madison food guides, neighborhood dining itineraries, and local deep dives from Michaela and Arrington.">
+  <section class="band-cream">
+    <div class="wrap" style="padding-top: 40px; padding-bottom: 36px; display: flex; flex-direction: column; gap: 12px;">
+      <p class="kicker">Stories &amp; deep dives</p>
+      <h1 class="h1">Huntsville food stories</h1>
+      <p class="dek" style="max-width: 720px;">Neighborhood guides, weekend itineraries, and deeper breakdowns of Huntsville and Madison’s best pho, barbecue, soul food, and pizza—all built from places we have actually visited.</p>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+      {stories.map((s) => (
+        <a class="card" href={`/stories/${s.id}/`}>
+          <Cover id={s.id} src={s.data.cover} alt={s.data.title} ratio="3 / 2" play={false} />
+          <span class="kicker" style="font-size: 11px;">{s.data.category} · {s.data.readTime} · {fmtDate(s.data.updated)}</span>
+          <span class="name" style="font-size: 26px;">{s.data.title}</span>
+          <span class="order">{s.data.dek}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <SignupBand heading="Want one local pick in your inbox every Thursday?" />
+</Base>

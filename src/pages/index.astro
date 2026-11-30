@@ -6,7 +6,7 @@ import RestaurantCard from '../components/RestaurantCard.astro';
 import Cover from '../components/Cover.astro';
 import LabelKey from '../components/LabelKey.astro';
 import SignupBand from '../components/SignupBand.astro';
-import { allRestaurants, guideCover, listedRestaurants, visible } from '../lib/data';
+import { allRestaurants, allStories, guideCover, listedRestaurants, visible } from '../lib/data';
 import { CUISINES, LOCAL_CITIES, SITE, TRAVEL_CITIES, slugify, toneFor } from '../lib/site';
 
 const restaurants = await listedRestaurants();
@@ -23,6 +23,7 @@ const cuisines = CUISINES.map((c) => ({ name: c, count: local.filter((r) => r.da
   .filter((c) => c.count > 0).sort((a, b) => b.count - a.count).slice(0, 12)
   .map((c) => ({ ...c, cover: `/cuisines/${slugify(c.name)}.jpg` }));
 const guides = await Promise.all((await getCollection('guides', visible)).slice(0, 3).map(async (g) => ({ ...g, cover: await guideCover(g) })));
+const stories = (await allStories()).slice(0, 3);
 const outside = restaurants.filter((r) => TRAVEL_CITIES.includes(r.data.city)).slice(0, 4);
 const cravings = ['Tacos', 'Brunch', 'Burgers', 'Pizza', 'BBQ', 'Sweet treats', 'Date night', 'Cheap eats'];
 ---
@@ -60,11 +61,32 @@ const cravings = ['Tacos', 'Brunch', 'Burgers', 'Pizza', 'BBQ', 'Sweet treats', 
 
   <section class="wrap section">
     <div class="row-head">
-      <div><p class="kicker" style="margin-bottom: 8px;">Fresh from our TikTok</p><h2 class="h2">New finds</h2><div style="margin-top: 12px;"><LabelKey /></div></div>
+      <div><p class="kicker" style="margin-bottom: 8px;">Fresh from our table</p><h2 class="h2">New finds</h2><div style="margin-top: 12px;"><LabelKey /></div></div>
       <a class="link-strong" href="/restaurants">See all restaurants</a>
     </div>
     <div class="grid">{newFinds.map((r) => <RestaurantCard r={r} />)}</div>
   </section>
+
+  {stories.length > 0 && (
+    <section class="band-cream">
+      <div class="wrap section">
+        <div class="row-head">
+          <div><p class="kicker" style="margin-bottom: 8px;">Stories &amp; deep dives</p><h2 class="h2">Read our Huntsville food guides</h2></div>
+          <a class="link-strong" href="/stories">All stories</a>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+          {stories.map((s) => (
+            <a class="card" href={`/stories/${s.id}/`}>
+              <Cover id={s.id} src={s.data.cover} alt={s.data.title} ratio="3 / 2" play={false} />
+              <span class="kicker" style="font-size: 11px;">{s.data.category} · {s.data.readTime}</span>
+              <span class="name" style="font-size: 24px;">{s.data.title}</span>
+              <span class="order">{s.data.dek}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="band-cream">
     <div class="wrap" style="padding-top: 40px; padding-bottom: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between;">
@@ -151,9 +173,23 @@ const cravings = ['Tacos', 'Brunch', 'Burgers', 'Pizza', 'BBQ', 'Sweet treats', 
     </div>
   </section>
 
-  <section class="wrap section" style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
-    <h2 style="font-size: 30px; font-weight: 800;">See it all on TikTok</h2>
-    <a class="btn" href={SITE.tiktok} rel="noopener">@whattoeathuntsville on TikTok</a>
+  <section class="wrap section" style="display: flex; flex-direction: column; gap: 36px;">
+    <div class="box" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+      <img src="/logo.jpg" alt="Michaela and Arrington" width="84" height="84" style="width: 84px; height: 84px; border-radius: 18px; object-fit: cover;" />
+      <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px;">
+        <p class="kicker" style="font-size: 11px;">Independent local reviews</p>
+        <h2 style="font-size: 26px; font-weight: 800;">Written by Huntsville locals Michaela &amp; Arrington</h2>
+        <p class="serif" style="color: var(--muted); font-size: 17px;">Born and raised in Huntsville, we have visited and written up {restaurants.length}+ restaurants across North Alabama. We pay for our own meals unless a page clearly says Hosted or Sponsored.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a class="btn" href="/about">Our story</a>
+        <a class="btn" href="/contact">Contact us</a>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
+      <h2 style="font-size: 30px; font-weight: 800;">See it all on TikTok</h2>
+      <a class="btn" href={SITE.tiktok} rel="noopener">@whattoeathuntsville on TikTok</a>
+    </div>
   </section>
 
   <script>

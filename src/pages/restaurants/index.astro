@@ -8,11 +8,15 @@ import { CUISINES, LOCAL_CITIES, OCCASIONS, PRICE_KEY, TRAVEL_CITIES } from '../
 
 const restaurants = await listedRestaurants();
 const cuisines = CUISINES.filter((c) => restaurants.some((r) => r.data.cuisines.includes(c)));
+const hasGreat = restaurants.some((r) => r.data.label === 'great');
+const hasLabels = restaurants.some((r) => r.data.label !== 'none');
 ---
 <Base title="Find food" description="Search Huntsville and Madison restaurants by craving, cuisine, price, and occasion.">
   <section class="band-cream" style="border-bottom: 1px solid var(--line);">
-    <div class="wrap" style="padding-top: 32px; padding-bottom: 20px; display: flex; flex-direction: column; gap: 16px;">
+    <div class="wrap" style="padding-top: 32px; padding-bottom: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <p class="kicker">Huntsville &amp; Madison restaurant directory</p>
       <h1 class="h2">Find food</h1>
+      <p class="serif" style="max-width: 760px; font-size: 18px; color: var(--muted); line-height: 1.55;">Every restaurant below is a place we have actually visited and eaten at across Huntsville, Madison, Harvest, Athens, and nearby towns. Filter by cuisine, price for two, or occasion—or jump straight into our <a href="/guides/best-tacos-huntsville-madison/">taco</a>, <a href="/guides/cheap-eats-huntsville-madison/">cheap eats</a>, or <a href="/guides/date-night-huntsville-madison/">date night</a> guides.</p>
       <form id="filters" class="search" role="search" onsubmit="return false">
         <label class="q"><span class="sr-only">Search food or restaurants</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6259" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -24,7 +28,7 @@ const cuisines = CUISINES.filter((c) => restaurants.some((r) => r.data.cuisines.
         <label><span class="sr-only">Cuisine</span><select class="chip" name="cuisine" form="filters"><option value="">Cuisine</option>{cuisines.map((c) => <option>{c}</option>)}</select></label>
         <label><span class="sr-only">Price</span><select class="chip" name="price" form="filters"><option value="">Price</option>{PRICE_KEY.map((r, i) => <option value={i + 1}>{'$'.repeat(i + 1)} ({r})</option>)}</select></label>
         <label><span class="sr-only">Occasion</span><select class="chip" name="occasion" form="filters"><option value="">Occasion</option>{OCCASIONS.map((o) => <option>{o}</option>)}</select></label>
-        <label class="chip" style="gap: 8px;"><input type="checkbox" name="great" form="filters" style="width: 18px; height: 18px; accent-color: var(--red);" /> Great only</label>
+        {hasGreat && <label class="chip" style="gap: 8px;"><input type="checkbox" name="great" form="filters" style="width: 18px; height: 18px; accent-color: var(--red);" /> Great only</label>}
         <button class="chip" type="reset" form="filters" style="cursor: pointer; text-decoration: underline; border-color: transparent; background: transparent;">Clear all</button>
       </div>
     </div>
@@ -37,7 +41,11 @@ const cuisines = CUISINES.filter((c) => restaurants.some((r) => r.data.cuisines.
         <LabelKey />
       </div>
       <label style="display: flex; align-items: center; gap: 8px; color: var(--muted);">Sort
-        <select class="chip" name="sort" form="filters"><option value="label">Great first</option><option value="new">Newest</option><option value="az">A–Z</option></select>
+        <select class="chip" name="sort" form="filters">
+          {hasLabels && <option value="label">Great first</option>}
+          <option value="new">Newest</option>
+          <option value="az">A–Z</option>
+        </select>
       </label>
     </div>
     <div id="results" class="grid" data-outside={JSON.stringify(TRAVEL_CITIES)}>{restaurants.map((r) => <RestaurantCard r={r} />)}</div>
@@ -63,7 +71,8 @@ const cuisines = CUISINES.filter((c) => restaurants.some((r) => r.data.cuisines.
     function apply() {
       const q = field('q').value.trim().toLowerCase();
       const city = field('city').value, cuisine = field('cuisine').value, price = field('price').value, occasion = field('occasion').value;
-      const great = (field('great') as HTMLInputElement).checked;
+      const greatField = field('great') as HTMLInputElement | null;
+      const great = greatField ? greatField.checked : false;
       const sort = field('sort').value;
       let shown = 0;
       for (const c of cards) {

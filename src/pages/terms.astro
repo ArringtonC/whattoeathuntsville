@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base title="Terms of Use" description="Terms of use, content ownership, and disclaimers for What to Eat Huntsville." adsense={false}>
+  <article class="narrow section prose">
+    <h1 class="h1">Terms of Use</h1>
+    <p>Last updated November 30, 2026.</p>
+    <p>By using {SITE.name} (whattoeathuntsville.com), you agree to these simple terms.</p>
+
+    <h2>Personal opinions and restaurant details</h2>
+    <p>Every review, guide, and story on this site reflects our personal dining experience on the day we visited. Restaurant hours, menus, addresses, ownership, and prices change without notice. We check details regularly and note verification dates, but you should always confirm current hours and prices directly with the restaurant before visiting.</p>
+
+    <h2>Editorial independence and disclosures</h2>
+    <p>We pay for our own meals unless a page clearly says the visit was hosted or sponsored. Paid features are always labeled. Read our full <a href="/disclosures/">Disclosures</a> and <a href="/about#standards">Editorial Standards</a>.</p>
+
+    <h2>Content and copyright</h2>
+    <p>All original writing, guides, stories, logos, and original photos on this site belong to {SITE.name}. You are welcome to link to our pages and quote a short line with clear credit and a link back, but please do not copy or republish full guides, reviews, or photos without written permission.</p>
+
+    <h2>External links and advertising</h2>
+    <p>Our pages link to restaurant websites, Google Maps, Reddit threads, and social media profiles, and may display third-party advertising. We do not control those third-party sites and are not responsible for their content, menus, or privacy practices. See our <a href="/privacy/">Privacy Policy</a> for how ads and analytics work.</p>
+
+    <h2>No warranties</h2>
+    <p>This site is provided for general informational and entertainment purposes "as is." We are not responsible for restaurant closures, food allergies, dietary restrictions, or changes in service or pricing. If you have food allergies, always confirm ingredients directly with your server or kitchen.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about these terms or permission requests: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or visit our <a href="/contact/">Contact page</a>.</p>
+  </article>
+</Base>

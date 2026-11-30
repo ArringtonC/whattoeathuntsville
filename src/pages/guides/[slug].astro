@@ -6,7 +6,7 @@ import Cover from '../../components/Cover.astro';
 import Label from '../../components/Label.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import SignupBand from '../../components/SignupBand.astro';
-import { fmtDate, guideAdSlots, mapsUrl, metaLine, priceText } from '../../lib/site';
+import { PRICE_KEY, SITE, fmtDate, guideAdSlots, mapsUrl, metaLine, priceText } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await getCollection('guides', visible)).map((g) => ({ params: { slug: g.id }, props: { g } }));
@@ -15,33 +15,95 @@ const { g } = Astro.props;
 const { Content } = await render(g);
 const places = await getEntries(g.data.entries.map((e) => e.restaurant));
 const entries = g.data.entries.map((e, i) => ({ ...e, r: places[i] })).filter((e) => e.r && e.r.data.status !== 'closed');
+const qpRefs = g.data.quickPicks.length ? await getEntries(g.data.quickPicks.map((q) => q.restaurant)) : [];
+const quickPicks = g.data.quickPicks.map((q, i) => ({ ...q, r: qpRefs[i] })).filter((q) => q.r && q.r.data.status !== 'closed');
 const adAfter = new Set(guideAdSlots(entries.length));
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: g.data.seoTitle ?? g.data.title,
+  description: g.data.seoDescription ?? g.data.dek,
+  author: { '@type': 'Organization', name: `${SITE.name} (Michaela & Arrington)`, url: Astro.site?.href },
+  dateModified: g.data.updated.toISOString(),
+  ...(g.data.cover && { image: new URL(g.data.cover, Astro.site).href }),
+};
+const faqSchema = g.data.faq.length > 0 ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: g.data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+} : null;
 ---
-<Base title={g.data.seoTitle ?? g.data.title} description={g.data.seoDescription ?? g.data.dek}>
+<Base title={g.data.seoTitle ?? g.data.title} description={g.data.seoDescription ?? g.data.dek} image={g.data.cover}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} />
+  {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />}
+
   <article class="narrow" style="padding-top: 40px; padding-bottom: 56px;">
     {g.data.sponsored && <p class="note" style="margin-bottom: 20px;"><span class="label label-sponsored">SPONSORED</span> This guide was paid for. Places on it were still chosen by us.</p>}
     <p class="kicker" style="margin-bottom: 12px;">Guide · {entries.length} places · Updated {fmtDate(g.data.updated)}</p>
-    <h1 class="h1" style="margin-bottom: 16px;">{g.data.title}</h1>
+    <h1 class="h1" style="margin-bottom: 14px;">{g.data.title}</h1>
+    <p class="dek" style="margin-bottom: 16px;">{g.data.dek}</p>
+    <div class="byline" style="padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 24px;">
+      <img src="/logo.jpg" alt="" width="34" height="34" />
+      <span>By <strong>Michaela &amp; Arrington</strong> · Updated {fmtDate(g.data.updated)} · Paid for our own meals unless noted</span>
+    </div>
+
     <div class="prose"><Content /></div>
+
+    {quickPicks.length > 0 && (
+      <section style="margin: 28px 0 12px;">
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Quick picks</h2>
+        <div style="overflow-x: auto;">
+          <table class="quick-picks">
+            <thead><tr><th>Best for</th><th>Our pick</th><th>Area &amp; price</th></tr></thead>
+            <tbody>
+              {quickPicks.map((q) => (
+                <tr>
+                  <td><strong>{q.label}</strong></td>
+                  <td><a href={`#spot-${q.r.id}`} style="font-weight: 700;">{q.r.data.name}</a>{q.note && <span style="display: block; font-size: 13px; color: var(--muted);">{q.note}</span>}</td>
+                  <td style="white-space: nowrap; color: var(--muted);">{metaLine(q.r.data.area && q.r.data.area !== q.r.data.city ? q.r.data.area : q.r.data.city, priceText(q.r.data.price))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
 
     {entries.map((e, i) => (
       <>
-        <section style="display: flex; flex-wrap: wrap; gap: 24px; padding: 32px 0; border-top: 1px solid var(--line);">
-          <a href={`/restaurants/${e.r.id}`} style="flex: 0 0 200px; max-width: 100%;"><Cover id={e.r.id} src={e.r.data.cover} alt={e.r.data.name} focus={e.r.data.coverFocus}><Label label={e.r.data.label} /></Cover></a>
-          <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px;">
-            <a href={`/restaurants/${e.r.id}`} style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; text-decoration: none;">{e.r.data.name}</a>
-            <span class="meta" style="font-size: 14px; font-weight: 600; color: var(--soft-text);">{metaLine(e.r.data.cuisines[0], e.r.data.area && e.r.data.area !== e.r.data.city ? `${e.r.data.area}, ${e.r.data.city}` : e.r.data.city, priceText(e.r.data.price))}</span>
-            <p class="serif" style="font-size: 19px; line-height: 1.5; color: var(--body);">{e.why}</p>
-            {e.dish && <p><strong>Order:</strong> {e.dish}</p>}
+        <section id={`spot-${e.r.id}`} style="display: flex; flex-wrap: wrap; gap: 24px; padding: 32px 0; border-top: 1px solid var(--line);">
+          <a href={`/restaurants/${e.r.id}/`} style="flex: 0 0 200px; max-width: 100%;"><Cover id={e.r.id} src={e.r.data.cover} alt={e.r.data.name} focus={e.r.data.coverFocus}><Label label={e.r.data.label} /></Cover></a>
+          <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
+            <a href={`/restaurants/${e.r.id}/`} style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; text-decoration: none;">{i + 1}. {e.r.data.name}</a>
+            <span class="meta" style="font-size: 14px; font-weight: 600; color: var(--soft-text);">{metaLine(e.r.data.cuisines[0], e.r.data.area && e.r.data.area !== e.r.data.city ? `${e.r.data.area}, ${e.r.data.city}` : e.r.data.city, e.r.data.price ? `${priceText(e.r.data.price)} (${PRICE_KEY[e.r.data.price - 1]})` : undefined)}</span>
+            <p class="serif" style="font-size: 19px; line-height: 1.55; color: var(--body);">{e.why}</p>
+            {e.dish && <p><strong>What to order:</strong> {e.dish}</p>}
+            {e.tip && <p style="font-size: 15px; color: var(--muted);"><strong style="color: var(--ink);">Good to know:</strong> {e.tip}</p>}
             {e.r.data.disclosure === 'hosted' && <p style="font-size: 14px; color: var(--muted);">Hosted visit: the restaurant gave us our meal for free.</p>}
-            <a href={mapsUrl(e.r.data)} rel="noopener" style="font-weight: 700;">Directions</a>
+            <p style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 2px;">
+              <a href={`/restaurants/${e.r.id}/`} style="font-weight: 700;">Read full review →</a>
+              <a href={mapsUrl(e.r.data)} rel="noopener" style="font-weight: 700; color: var(--muted);">Directions ↗</a>
+            </p>
           </div>
         </section>
         {adAfter.has(i + 1) && <AdSlot />}
       </>
     ))}
 
-    <p class="note" style="margin-top: 24px;"><strong>Disclosure:</strong> No restaurant paid to be on this list. Ads on this page are labeled and do not affect it.</p>
+    {g.data.faq.length > 0 && (
+      <section style="padding-top: 32px; border-top: 1px solid var(--line); margin-top: 16px;">
+        <h2 class="h2" style="margin-bottom: 14px;">Good to know before you go</h2>
+        {g.data.faq.map((f) => (
+          <div style="border-top: 1px solid var(--line); padding: 16px 0;">
+            <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px;">{f.q}</h3>
+            <p class="serif" style="font-size: 18px; color: var(--body); line-height: 1.55;">{f.a}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <p class="note" style="margin-top: 24px;"><strong>Disclosure:</strong> No restaurant paid to be on this list. Any hosted visit is marked above. Ads on this page are labeled and do not affect our picks. Read our <a href="/about#standards">editorial standards</a>.</p>
   </article>
   <SignupBand heading="Liked this list? Get one pick every week." />
 </Base>

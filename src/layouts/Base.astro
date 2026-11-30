@@ -2,21 +2,23 @@
 import '../styles/global.css';
 import { ADSENSE_CLIENT, SITE } from '../lib/site';
 
-interface Props { title?: string; description?: string; image?: string; noindex?: boolean }
-const { title, description = 'What to eat in Huntsville, AL: honest restaurant picks from two locals, with what to order at each spot in Huntsville, Madison and nearby.', image, noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; noindex?: boolean; adsense?: boolean }
+const { title, description = 'What to eat in Huntsville, AL: honest restaurant picks from two locals, with what to order at each spot in Huntsville, Madison and nearby.', image, noindex = false, adsense } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : 'What to Eat in Huntsville, AL · Local Food Picks';
 const path = Astro.url.pathname;
 const nav = [
   ['/restaurants', 'Find Food'],
   ['/guides', 'Guides'],
+  ['/stories', 'Stories'],
   ['/eat-next', 'Pick Our Next Spot'],
-  ['/travel', 'Outside Huntsville'],
   ['/about', 'About'],
   ['/work-with-us', 'Work With Us'],
 ];
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 // Public preview: drafts are shown, so keep it out of search engines and switch off forms.
 const preview = import.meta.env.PUBLIC_SHOW_DRAFTS === 'true';
+// Never load AdSense on noindex, preview, error, legal, or utility pages.
+const loadAdsense = (adsense ?? !noindex) && !preview;
 ---
 <!doctype html>
 <html lang="en">
@@ -38,7 +40,7 @@ const preview = import.meta.env.PUBLIC_SHOW_DRAFTS === 'true';
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
 {(preview || noindex) && <meta name="robots" content={preview ? 'noindex, nofollow' : 'noindex, follow'} />}
 <slot name="head" />
-<script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>
+{loadAdsense && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>}
 </head>
 <body>
 {preview && <div style="background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; text-align: center; padding: 8px 16px;">Preview · Our Great and Good labels are coming soon · Forms open at launch</div>}
@@ -71,12 +73,12 @@ const preview = import.meta.env.PUBLIC_SHOW_DRAFTS === 'true';
         <span class="serif" style="color: var(--soft-text); font-size: 17px;">Honest restaurant picks in North Alabama and beyond. We pay for our own meals unless a post says otherwise.</span>
       </div>
       <nav aria-label="Footer">
-        <div><strong>Explore</strong><a href="/restaurants">Find Food</a><a href="/guides">Guides</a><a href="/eat-next">Pick Our Next Spot</a><a href="/travel">Outside Huntsville</a></div>
-        <div><strong>About</strong><a href="/about">Our story</a><a href="/about#standards">Editorial standards</a><a href="/work-with-us">Work with us</a></div>
+        <div><strong>Explore</strong><a href="/restaurants">Find Food</a><a href="/guides">Guides</a><a href="/stories">Stories</a><a href="/eat-next">Pick Our Next Spot</a><a href="/travel">Outside Huntsville</a></div>
+        <div><strong>About</strong><a href="/about">Our story</a><a href="/about#standards">Editorial standards</a><a href="/work-with-us">Work with us</a><a href="/contact">Contact us</a></div>
         <div><strong>Follow</strong><a href={SITE.tiktok}>TikTok</a><a href={SITE.instagram}>Instagram</a><a href={SITE.youtube}>YouTube</a><a href={SITE.facebook}>Facebook</a><a href="/newsletter">{SITE.newsletter}</a><a href="/suggest">Suggest a spot</a><a href={`mailto:${SITE.email}`}>Email us</a></div>
       </nav>
     </div>
-    <div class="legal"><span>© {new Date().getFullYear()} {SITE.name}</span><a href="/privacy">Privacy</a><a href="/disclosures">Disclosures</a></div>
+    <div class="legal"><span>© {new Date().getFullYear()} {SITE.name}</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosures">Disclosures</a><a href="/contact">Contact</a></div>
   </div>
 </footer>
 <slot name="after" />

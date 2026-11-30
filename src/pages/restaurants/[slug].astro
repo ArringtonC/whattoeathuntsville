@@ -6,8 +6,8 @@ import Label from '../../components/Label.astro';
 import RestaurantCard from '../../components/RestaurantCard.astro';
 import SignupBand from '../../components/SignupBand.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { allRestaurants, listedRestaurants, videosFor, guidesFor } from '../../lib/data';
-import { SITE, fmtDate, mapsUrl, metaLine, priceText, slugify, TRAVEL_CITIES } from '../../lib/site';
+import { allRestaurants, listedRestaurants, videosFor, guidesFor, storiesFor } from '../../lib/data';
+import { PRICE_KEY, SITE, fmtDate, mapsUrl, metaLine, priceText, slugify, TRAVEL_CITIES } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await allRestaurants()).map((r) => ({ params: { slug: r.id }, props: { r } }));
@@ -22,11 +22,25 @@ const schemaOrg = {
   ...(d.website && { url: d.website }), ...(d.cover && { image: new URL(d.cover, Astro.site).href }),
   ...(d.price && { priceRange: '$'.repeat(d.price) }), ...(d.phone && { telephone: d.phone }),
 };
-// Thin pages (no best dish, short caption) stay out of Google until we add our own take.
-const thin = !d.bestDish && (r.body ?? '').split(/\s+/).filter(Boolean).length < 40;
+// Keep closed spots and short stubs (<130 words of editorial content) out of Google/AdSense until expanded.
+const originalWords = [
+  r.body ?? '',
+  d.verdict ?? '',
+  d.bestDish?.note ?? '',
+  ...d.alsoOrder.map((x) => x.note ?? ''),
+  d.skip ?? '',
+  d.cost ?? '',
+  d.vibe ?? '',
+  d.tip ?? '',
+  d.goodToKnow ?? '',
+  d.menuPrices ?? '',
+].join(' ').split(/\s+/).filter(Boolean).length;
+const thin = d.status === 'closed' || originalWords < 130;
 const videos = await videosFor(r.id);
 const mainVideo = videos[0];
 const guides = await guidesFor(r.id);
+const stories = await storiesFor(r.id);
+const priceBand = d.price ? `${priceText(d.price)} (${PRICE_KEY[d.price - 1]})` : undefined;
 const similar = (await listedRestaurants()).filter((x) => x.id !== r.id && x.data.cuisines.some((c) => d.cuisines.includes(c))).slice(0, 4);
 const labelLine = { great: "A standout we'd send a friend to.", good: 'We liked it. Worth a visit.', 'first-look': 'New. First impressions, not rated yet.', none: '' }[d.label];
 const directions = mapsUrl(d);
@@ -67,9 +81,19 @@ const disclosure = { independent: 'We paid for our meal. This is not a sponsored
         <Cover id={r.id} src={d.cover} alt={d.name} focus={d.coverFocus} radius="22px" />
       </a>
       <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px;">
+        <div class="facts-grid">
+          {d.bestDish && <div><b>Must-order</b>{d.bestDish.name}</div>}
+          {!d.bestDish && d.alsoOrder[0] && <div><b>Try first</b>{d.alsoOrder[0].name}</div>}
+          {priceBand && <div><b>Price for two</b>{priceBand}</div>}
+          <div><b>Neighborhood</b>{d.area && d.area !== d.city ? `${d.area}, ${d.city}` : d.city}</div>
+          {d.occasions.length > 0 && <div><b>Best for</b>{d.occasions.slice(0, 2).join(' · ')}</div>}
+        </div>
+        <div class="byline">
+          <img src="/logo.jpg" alt="" width="34" height="34" />
+          <span>Reviewed by <strong>Michaela &amp; Arrington</strong> · Verified {fmtDate(d.lastVerified)} · {d.disclosure === 'independent' ? 'Paid for our own meal' : d.disclosure === 'hosted' ? 'Hosted visit' : 'Sponsored'}</span>
+        </div>
         <p class="kicker">Our take</p>
         {d.verdict && <blockquote class="serif" style="margin: 0; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; font-weight: 500;">“{d.verdict}”</blockquote>}
-        <p style="font-size: 14px; color: var(--muted);">Verified {fmtDate(d.lastVerified)}</p>
         <div class="prose" style="font-size: 19px;"><Content /></div>
         {d.bestDish && (
           <div class="band-cream" style="border-radius: 16px; padding: 16px 18px;">
@@ -106,10 +130,11 @@ const disclosure = { independent: 'We paid for our meal. This is not a sponsored
             </div>
           </section>
         )}
-        {guides.length > 0 && (
+        {(guides.length > 0 || stories.length > 0) && (
           <section>
             <h2 style="font-size: 24px; font-weight: 800;">Read more</h2>
-            {guides.map((g) => <a href={`/guides/${g.id}`} style="display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none;"><span class="kicker" style="font-size: 11px;">In this guide</span><span style="display: block; font-size: 20px; font-weight: 800;">{g.data.title}</span></a>)}
+            {guides.map((g) => <a href={`/guides/${g.id}/`} style="display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none;"><span class="kicker" style="font-size: 11px;">In this guide</span><span style="display: block; font-size: 20px; font-weight: 800;">{g.data.title}</span></a>)}
+            {stories.map((s) => <a href={`/stories/${s.id}/`} style="display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none;"><span class="kicker" style="font-size: 11px;">In this story · {s.data.readTime}</span><span style="display: block; font-size: 20px; font-weight: 800;">{s.data.title}</span></a>)}
           </section>
         )}
         <p class="note"><strong>Disclosure:</strong> {disclosure} <a href="/about#standards">How we review</a></p>

@@ -1,10 +1,18 @@
 ---
 import Label from './Label.astro';
+import { listedRestaurants } from '../lib/data';
 import { PRICE_KEY } from '../lib/site';
+
+interface Props { forceShow?: boolean }
+const { forceShow = false } = Astro.props;
+// Only show the Great/Good badge legend once at least one restaurant actually carries a rating label.
+const hasLabels = forceShow || (await listedRestaurants()).some((r) => r.data.label === 'great' || r.data.label === 'good');
 ---
-<p class="key">
-  <span><Label label="great" /> A standout. Go.</span>
-  <span><Label label="good" /> We liked it. Worth a visit.</span>
-  <a href="/about#rate">How we rate</a>
-</p>
-<p class="key" style="margin-top: 6px; font-size: 14px; color: var(--muted);">Price for two: {PRICE_KEY.map((r, i) => <span><b>{'$'.repeat(i + 1)}</b> {r}</span>)}</p>
+{hasLabels && (
+  <p class="key">
+    <span><Label label="great" /> A standout. Go.</span>
+    <span><Label label="good" /> We liked it. Worth a visit.</span>
+    <a href="/about#rate">How we rate</a>
+  </p>
+)}
+<p class="key" style={hasLabels ? 'margin-top: 6px; font-size: 14px; color: var(--muted);' : 'font-size: 14px; color: var(--muted);'}>Price for two: {PRICE_KEY.map((r, i) => <span><b>{'$'.repeat(i + 1)}</b> {r}</span>)}</p>

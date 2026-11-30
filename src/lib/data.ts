@@ -20,5 +20,13 @@ export const videosFor = async (restaurantId: string) =>
 export const guidesFor = async (restaurantId: string) =>
   (await getCollection('guides', visible)).filter((g) => g.data.entries.some((e) => e.restaurant.id === restaurantId));
 
+export const storiesFor = async (restaurantId: string) =>
+  (await getCollection('stories', visible))
+    .filter((s) => s.data.restaurants.some((ref) => ref.id === restaurantId))
+    .sort((a, b) => +b.data.updated - +a.data.updated);
+
+export const allStories = async () =>
+  (await getCollection('stories', visible)).sort((a, b) => +b.data.updated - +a.data.updated);
+
 export const guideCover = async (g: { data: { cover?: string; entries: { restaurant: { id: string } }[] } }) =>
   g.data.cover ?? (await allRestaurants()).find((r) => r.id === g.data.entries[0]?.restaurant.id)?.data.cover;

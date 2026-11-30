@@ -1,0 +1,91 @@
+---
+import { getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import RestaurantCard from '../../components/RestaurantCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import SignupBand from '../../components/SignupBand.astro';
+import { allStories } from '../../lib/data';
+import { SITE, fmtDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return (await allStories()).map((s) => ({ params: { slug: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const { Content } = await render(s);
+const featured = s.data.restaurants.length
+  ? (await getEntries(s.data.restaurants)).filter((r) => r && r.data.status !== 'closed')
+  : [];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: s.data.seoTitle ?? s.data.title,
+  description: s.data.seoDescription ?? s.data.dek,
+  author: { '@type': 'Organization', name: `${SITE.name} (Michaela & Arrington)`, url: Astro.site?.href },
+  datePublished: s.data.published.toISOString(),
+  dateModified: s.data.updated.toISOString(),
+  ...(s.data.cover && { image: new URL(s.data.cover, Astro.site).href }),
+};
+const faqSchema = s.data.faq.length > 0 ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: s.data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+} : null;
+---
+<Base title={s.data.seoTitle ?? s.data.title} description={s.data.seoDescription ?? s.data.dek} image={s.data.cover}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} />
+  {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />}
+
+  <article class="narrow" style="padding-top: 36px; padding-bottom: 56px;">
+    <nav aria-label="Breadcrumb" style="font-size: 14px; color: var(--soft-text); display: flex; gap: 8px; margin-bottom: 16px;">
+      <a href="/" style="color: inherit;">Home</a><span>/</span><a href="/stories/" style="color: inherit;">Stories</a>
+    </nav>
+
+    <p class="kicker" style="margin-bottom: 10px;">{s.data.category} · {s.data.readTime}</p>
+    <h1 class="h1" style="margin-bottom: 14px;">{s.data.title}</h1>
+    <p class="dek" style="margin-bottom: 18px;">{s.data.dek}</p>
+
+    <div class="byline" style="padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 24px;">
+      <img src="/logo.jpg" alt="" width="34" height="34" />
+      <span>By <strong>Michaela &amp; Arrington</strong> · Updated {fmtDate(s.data.updated)} · Independent reviews</span>
+    </div>
+
+    {s.data.cover && (
+      <img src={s.data.cover} alt={s.data.title} style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; margin-bottom: 28px;" />
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <AdSlot />
+
+    {s.data.faq.length > 0 && (
+      <section style="padding-top: 32px; border-top: 1px solid var(--line); margin-top: 28px;">
+        <h2 class="h2" style="margin-bottom: 14px;">Frequently asked questions</h2>
+        {s.data.faq.map((f) => (
+          <div style="border-top: 1px solid var(--line); padding: 16px 0;">
+            <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px;">{f.q}</h3>
+            <p class="serif" style="font-size: 18px; color: var(--body); line-height: 1.55;">{f.a}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <p class="note" style="margin-top: 28px;"><strong>Editorial note:</strong> We pay for our own meals unless a restaurant page says the visit was hosted or sponsored. Read our <a href="/about#standards">editorial standards</a> or <a href="/disclosures/">disclosures</a>.</p>
+  </article>
+
+  {featured.length > 0 && (
+    <section class="band-cream">
+      <div class="wrap section">
+        <div class="row-head">
+          <div><p class="kicker" style="margin-bottom: 6px;">Mentioned in this story</p><h2 class="h2">Spots to check out</h2></div>
+          <a class="link-strong" href="/restaurants/">Browse all restaurants</a>
+        </div>
+        <div class="grid">{featured.map((r) => <RestaurantCard r={r} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <SignupBand heading="Get one Huntsville food pick in your inbox every Thursday." />
+</Base>

@@ -5,12 +5,34 @@ import Base from '../layouts/Base.astro';
 import RestaurantCard from './RestaurantCard.astro';
 import LabelKey from './LabelKey.astro';
 import SignupBand from './SignupBand.astro';
-interface Props { title: string; kicker: string; dek: string; items: CollectionEntry<'restaurants'>[]; guides?: CollectionEntry<'guides'>[] }
-const { title, kicker, dek, items, guides = [] } = Astro.props;
+import type { CategoryIntro } from '../lib/category-intros';
+
+interface Props {
+  title: string;
+  kicker: string;
+  dek: string;
+  items: CollectionEntry<'restaurants'>[];
+  guides?: CollectionEntry<'guides'>[];
+  intro?: CategoryIntro;
+  noindex?: boolean;
+}
+const { title, kicker, dek, items, guides = [], intro, noindex = items.length < 4 } = Astro.props;
 ---
-<Base title={title} description={dek}>
-  <section class="band-cream"><div class="wrap" style="padding-top: 40px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 12px;">
-    <p class="kicker">{kicker}</p><h1 class="h1">{title}</h1><p class="dek">{dek}</p>
+<Base title={title} description={dek} noindex={noindex}>
+  <section class="band-cream"><div class="wrap" style="padding-top: 40px; padding-bottom: 36px; display: flex; flex-direction: column; gap: 12px;">
+    <p class="kicker">{kicker}</p>
+    <h1 class="h1">{title}</h1>
+    <p class="dek" style="max-width: 720px;">{dek}</p>
+    {intro && (
+      <div class="prose" style="max-width: 760px; margin-top: 8px; font-size: 18px;">
+        {intro.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    )}
+    {intro?.links && intro.links.length > 0 && (
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 6px; font-size: 15px;">
+        {intro.links.map((l) => <a class="link-strong" href={l.href}>{l.label}</a>)}
+      </div>
+    )}
   </div></section>
   <section class="wrap section">
     <div class="row-head"><p style="font-size: 19px; font-weight: 700;">{items.length} {items.length === 1 ? 'place' : 'places'}</p><LabelKey /></div>

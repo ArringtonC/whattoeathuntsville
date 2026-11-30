@@ -67,11 +67,31 @@ const guides = defineCollection({
     cover: z.string().optional(), // generic photo under /public/guides so no one restaurant looks like #1
     city: z.enum(CITIES),
     updated: z.coerce.date(),
-    entries: z.array(z.object({ restaurant: reference('restaurants'), why: z.string(), dish: z.string().optional() })),
+    quickPicks: z.array(z.object({ label: z.string(), restaurant: reference('restaurants'), note: z.string().optional() })).default([]),
+    entries: z.array(z.object({ restaurant: reference('restaurants'), why: z.string(), dish: z.string().optional(), tip: z.string().optional() })),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     sponsored: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });
 
+const stories = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/stories' }),
+  schema: z.object({
+    title: z.string(),
+    dek: z.string(),
+    category: z.string().default('Food Guide'),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+    cover: z.string().optional(),
+    published: z.coerce.date(),
+    updated: z.coerce.date(),
+    readTime: z.string().default('5 min read'),
+    restaurants: z.array(reference('restaurants')).default([]),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
 
-export const collections = { restaurants, videos, guides };
+
+export const collections = { restaurants, videos, guides, stories };

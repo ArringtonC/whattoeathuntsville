@@ -2,6 +2,7 @@
 import ListPage from '../../../components/ListPage.astro';
 import { listedRestaurants } from '../../../lib/data';
 import { CUISINES, LOCAL_CITIES, slugify } from '../../../lib/site';
+import { CUISINE_INTROS } from '../../../lib/category-intros';
 
 export async function getStaticPaths() {
   const rs = (await listedRestaurants()).filter((r) => LOCAL_CITIES.includes(r.data.city));
@@ -10,4 +11,4 @@ export async function getStaticPaths() {
 }
 const { name, items } = Astro.props;
 ---
-<ListPage title={`${name} in Huntsville & Madison`} kicker="Cuisine" dek={`Every ${name.toLowerCase()} spot we've tried, with what to order.`} items={items} />
+<ListPage title={`${name} in Huntsville & Madison`} kicker="Cuisine" dek={`Every ${name.toLowerCase()} spot we've tried, with what to order.`} items={items} intro={CUISINE_INTROS[name]} noindex={items.length < 4} />

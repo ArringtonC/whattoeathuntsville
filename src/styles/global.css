@@ -155,3 +155,21 @@ textarea.input { padding: 12px 14px; min-height: 120px; resize: vertical; }
 .partners a:hover { color: var(--red); }
 .partners img { height: 48px; width: auto; max-width: 170px; object-fit: contain; display: block; }
 @media (max-width: 560px) { .partners { gap: 18px 24px; justify-content: center; } .partners img { height: 36px; max-width: 120px; } }
+
+/* Editorial bylines, summary facts, tables, and TOCs */
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 14px; color: var(--muted); }
+.byline img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.facts-grid > div { background: var(--cream); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 600; }
+.facts-grid b { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft-text); margin-bottom: 3px; font-weight: 800; }
+.quick-picks { width: 100%; border-collapse: collapse; margin: 20px 0 8px; font-size: 15px; }
+.quick-picks th, .quick-picks td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.quick-picks th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft-text); background: var(--cream); }
+.quick-picks td strong { font-weight: 800; }
+.prose h3 { font-family: var(--sans); font-size: 22px; font-weight: 800; color: var(--ink); margin-top: 28px; }
+.prose ul, .prose ol { padding-left: 22px; margin: 14px 0; }
+.prose li + li { margin-top: 6px; }
+.toc { background: var(--cream); border-radius: 16px; padding: 16px 20px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.toc strong { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft-text); }
+.toc a { font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--line); }
+.toc a:hover { border-color: var(--red); }

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base title="Contact" description="How to reach Michaela and Arrington at What to Eat Huntsville: restaurant suggestions, corrections, press, and business inquiries." adsense={false}>
+  <section class="band-cream">
+    <div class="narrow section" style="display: flex; flex-direction: column; gap: 14px;">
+      <p class="kicker">Contact</p>
+      <h1 class="h1">Get in touch</h1>
+      <p class="dek">We're Michaela and Arrington, based in Huntsville, Alabama. We read every email ourselves and usually reply within two to three business days.</p>
+      <p style="margin-top: 6px;"><a class="btn btn-red" href={`mailto:${SITE.email}`}>Email {SITE.email}</a></p>
+    </div>
+  </section>
+
+  <section class="narrow section" style="display: flex; flex-direction: column; gap: 18px;">
+    <h2 class="h2" style="margin-bottom: 6px;">Pick the fastest route</h2>
+
+    <div class="box" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+      <h3 style="font-size: 22px; font-weight: 800;">Suggest a restaurant</h3>
+      <p style="color: var(--muted);">Know a Huntsville, Madison, or North Alabama spot we haven't tried yet? Send it our way and tell us what to order.</p>
+      <a class="link-strong" href="/suggest/">Suggest a restaurant</a>
+    </div>
+
+    <div class="box" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+      <h3 style="font-size: 22px; font-weight: 800;">Report a closure or correction</h3>
+      <p style="color: var(--muted);">Did a restaurant move, close, or change its menu? Send us a quick note and we'll verify and update the page with the date.</p>
+      <a class="link-strong" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Site update or correction')}`}>Send a correction</a>
+    </div>
+
+    <div class="box" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+      <h3 style="font-size: 22px; font-weight: 800;">Sponsorships &amp; restaurant partnerships</h3>
+      <p style="color: var(--muted);">Interested in newsletter placements, sponsored TikTok features, event coverage, or photo and video work for your business?</p>
+      <a class="link-strong" href="/work-with-us/">Work with us</a>
+    </div>
+
+    <div class="box" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+      <h3 style="font-size: 22px; font-weight: 800;">Press, media &amp; general questions</h3>
+      <p style="color: var(--muted);">For local press inquiries, interviews, or anything else, email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+
+    <p class="note" style="margin-top: 8px;"><strong>Editorial independence:</strong> We pay for our own meals unless a post says Hosted or Sponsored. Businesses cannot pay for a Good or Great rating or a spot in our editorial guides. Read our <a href="/about#standards">editorial standards</a> or <a href="/disclosures/">disclosures</a>.</p>
+  </section>
+</Base>
