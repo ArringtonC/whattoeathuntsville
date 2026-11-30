@@ -7,7 +7,7 @@ import RestaurantCard from '../../components/RestaurantCard.astro';
 import SignupBand from '../../components/SignupBand.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { allRestaurants, listedRestaurants, videosFor, guidesFor } from '../../lib/data';
-import { fmtDate, mapsUrl, metaLine, priceText, slugify, TRAVEL_CITIES } from '../../lib/site';
+import { SITE, fmtDate, mapsUrl, metaLine, priceText, slugify, TRAVEL_CITIES } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await allRestaurants()).map((r) => ({ params: { slug: r.id }, props: { r } }));
@@ -123,6 +123,7 @@ const disclosure = { independent: 'We paid for our meal. This is not a sponsored
           <a class="btn btn-red" href={directions} rel="noopener">Get directions</a>
           {d.website && <a class="btn" href={d.website} rel="noopener">Restaurant website</a>}
         </div>
+        <p style="font-size: 14px; color: var(--muted);">Is this your restaurant? <a href="/work-with-us/">Work with us</a> or <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Update for ' + d.name)}`}>send a correction</a>.</p>
         <div class="box">
           <strong style="display: block; margin-bottom: 6px;">What others say</strong>
           <a href={directions} rel="noopener" style="display: flex; justify-content: space-between; min-height: 44px; align-items: center; border-top: 1px solid var(--line);">Google reviews <span aria-hidden="true">↗</span></a>
