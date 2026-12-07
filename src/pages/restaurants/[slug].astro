@@ -22,7 +22,7 @@ const schemaOrg = {
   ...(d.website && { url: d.website }), ...(d.cover && { image: new URL(d.cover, Astro.site).href }),
   ...(d.price && { priceRange: '$'.repeat(d.price) }), ...(d.phone && { telephone: d.phone }),
 };
-// Keep closed spots and short stubs (<130 words of editorial content) out of Google/AdSense until expanded.
+// Keep closed spots and short stubs (<80 words of editorial content) out of Google/AdSense until expanded.
 const originalWords = [
   r.body ?? '',
   d.verdict ?? '',
@@ -35,7 +35,7 @@ const originalWords = [
   d.goodToKnow ?? '',
   d.menuPrices ?? '',
 ].join(' ').split(/\s+/).filter(Boolean).length;
-const thin = d.status === 'closed' || originalWords < 130;
+const thin = d.status === 'closed' || originalWords < 80;
 const videos = await videosFor(r.id);
 const mainVideo = videos[0];
 const guides = await guidesFor(r.id);
